@@ -1,98 +1,124 @@
 let order = [];
 let clickedOrder = [];
+
 let score = 0;
+let level = 1;
+let playerName = "";
 
-// 0 = verde
-// 1 = vermelho
-// 2 = amarelo
-// 3 = azul
-
+// elementos
 const green = document.querySelector('.green');
 const red = document.querySelector('.red');
 const yellow = document.querySelector('.yellow');
 const blue = document.querySelector('.blue');
 
-//cria ordem aleatória de cores
-let shuffleOrder = () => {
-    let colorOrder = Math.floor(Math.random() * 4);
-    order[order.length] = colorOrder;
-    clickedOrder = [];
+const startScreen = document.getElementById('startScreen');
+const startBtn = document.getElementById('startBtn');
+const nameInput = document.getElementById('playerName');
 
-    for(let i in order){
-        let elementColor = createColorElement(order[i]);
-        lightColor(elementColor, Number(i) + 1);
-    }
-}
+const scoreDisplay = document.getElementById('scoreDisplay');
+const levelDisplay = document.getElementById('levelDisplay');
+const nameDisplay = document.getElementById('nameDisplay');
+const message = document.getElementById('message');
 
-//acende a próxima cor
-let lightColor = (element, number) => {
-    number= number + 500;
-    setTimeout(() => {
-        element.classList.add('selected');
-    }, number - 250);
-    setTimeout(() => {
-        element.classList.remove('selected');
-    }, number);
-}
+// =======================
+// INÍCIO
+// =======================
 
-//checa se os botões clicados são os mesmos da ordem gerada no jogo
-let checkOrder = () => {
-    for(let i in clickedOrder){
-        if(clickedOrder[i] != order[i]){
-            gameOver();
-            break;
-        }
-    }
-    if(clickedOrder.length == order.length){
-        alert(`Pontuação: ${score}\nVocê acertou! Iniciando próximo nível!`);
-        nextLevel();
-    }
-}
+startBtn.onclick = () => {
+    playerName = nameInput.value || "Jogador";
+    nameDisplay.textContent = playerName;
 
-//função para o clique do usuário
-let click = (color) => {
-    clickedOrder[clickedOrder.length] = color;
-    createColorElement(color).classList.add('selected');
-    setTimeout(() => {
-        createColorElement(color).classList.remove('selected');
-        checkOrder();
-    },250);
-}
-//função que retorna a cor
-let createColorElement = (color) => {
-    if(color == 0){
-        return green;
-    } else if(color == 1){
-        return red;
-    } else if(color == 2){
-        return yellow;
-    } else if(color == 3){
-        return blue;
-    }
-} 
-//função para próximo nível do jogo
-let nextLevel = () => {
-    score++;
-    shuffleOrder();
-}   
-//função para game over
-let gameOver = () => {
-    alert(`Pontuação: ${score}!\nVocê perdeu o jogo!\nClique em OK para iniciar um novo jogo`);
-    order = [];
-    clickedOrder = [];     
+    startScreen.style.display = "none";
     playGame();
-}
-//função de início do jogo
-let playGame = () => { 
-    alert('Bem vindo ao Jogo da Memória! Iniciando novo jogo!');
+};
+
+// =======================
+// LÓGICA DO JOGO
+// =======================
+
+function playGame() {
     score = 0;
+    level = 1;
+    order = [];
+    message.textContent = "Prepare-se...";
+    updateHud();
     nextLevel();
 }
-//eventos de clique para as cores
+
+function nextLevel() {
+    message.textContent = "Memorize a sequência";
+    clickedOrder = [];
+
+    score += 10;
+    level++;
+
+    updateHud();
+    shuffleOrder();
+}
+
+function shuffleOrder() {
+    const randomColor = Math.floor(Math.random() * 4);
+    order.push(randomColor);
+
+    order.forEach((color, i) => {
+        const element = createColorElement(color);
+        lightColor(element, i * 600);
+    });
+}
+
+function lightColor(element, delay) {
+    setTimeout(() => element.classList.add('selected'), delay);
+    setTimeout(() => element.classList.remove('selected'), delay + 300);
+}
+
+function click(color) {
+    clickedOrder.push(color);
+
+    const element = createColorElement(color);
+    element.classList.add('selected');
+
+    setTimeout(() => element.classList.remove('selected'), 200);
+
+    checkOrder();
+}
+
+function checkOrder() {
+    for (let i in clickedOrder) {
+        if (clickedOrder[i] !== order[i]) {
+            gameOver();
+            return;
+        }
+    }
+
+    if (clickedOrder.length === order.length) {
+        message.textContent = "Boa! Próximo nível 🚀";
+        setTimeout(nextLevel, 800);
+    }
+}
+
+function gameOver() {
+    message.textContent = `Game Over 😢 Pontos: ${score}`;
+
+    const record = localStorage.getItem("record") || 0;
+    if (score > record) {
+        localStorage.setItem("record", score);
+        message.textContent += " | 🏆 Novo recorde!";
+    }
+
+    setTimeout(() => startScreen.style.display = "flex", 1500);
+}
+
+function updateHud() {
+    scoreDisplay.textContent = score;
+    levelDisplay.textContent = level;
+}
+
+function createColorElement(color) {
+    return [green, red, yellow, blue][color];
+}
+
+// cliques
 green.onclick = () => click(0);
 red.onclick = () => click(1);
 yellow.onclick = () => click(2);
 blue.onclick = () => click(3);
-
-//início do jogo
-playGame(); 

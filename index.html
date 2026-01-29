@@ -7,6 +7,25 @@
     <title>Jogo Memória</title>
 </head>
 <body>
+
+    <!-- Tela inicial -->
+    <div class="start-screen" id="startScreen">
+        <h1>🎮 Genius Memory</h1>
+        <input id="playerName" placeholder="Digite seu nome">
+        <button id="startBtn">Jogar</button>
+    </div>
+
+    <!-- HUD -->
+    <div class="hud">
+        <span>👤 <strong id="nameDisplay">-</strong></span>
+        <span>⭐ Pontos: <strong id="scoreDisplay">0</strong></span>
+        <span>📈 Nível: <strong id="levelDisplay">1</strong></span>
+    </div>
+
+    <!-- Mensagens -->
+    <div id="message" class="message"></div>
+
+    <!-- Jogo -->
     <div class="main-game">
         <div class="genius">
             <div class="blue"></div>
@@ -14,13 +33,9 @@
             <div class="red"></div>
             <div class="green"></div>
         </div>
-
     </div>
-
-
-
-
 
     <script src="script.js"></script>
 </body>
+
 </html>
